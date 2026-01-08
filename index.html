@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fluent Blockchain Quiz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0a0a0f;
+      min-height: 100vh;
+    }
+
+    .quiz-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: 
+        radial-gradient(circle at 20% 30%, rgba(0, 255, 255, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(138, 43, 226, 0.08) 0%, transparent 40%);
+    }
+
+    .card {
+      background: rgba(15, 15, 25, 0.95);
+      border-radius: 20px;
+      box-shadow: 
+        0 0 60px rgba(0, 255, 255, 0.2),
+        0 0 100px rgba(138, 43, 226, 0.15),
+        0 8px 32px rgba(0, 0, 0, 0.4);
+      max-width: 680px;
+      width: 100%;
+      overflow: hidden;
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 255, 255, 0.15);
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, rgba(0, 255, 255, 0.1) 0%, rgba(138, 43, 226, 0.1) 100%);
+      border-bottom: 1px solid rgba(0, 255, 255, 0.2);
+      padding: 40px 32px;
+      text-align: center;
+    }
+
+    .card-body {
+      padding: 36px 32px;
+    }
+
+    h1 {
+      font-size: 34px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #00ffff 0%, #8a2be2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .subtitle {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .start-content {
+      text-align: center;
+    }
+
+    .fluent-logo {
+      font-size: 56px;
+      margin-bottom: 20px;
+      filter: drop-shadow(0 0 20px rgba(0, 255, 255, 0.5));
+    }
+
+    .feature-list {
+      text-align: left;
+      margin: 36px auto;
+      display: inline-block;
+      max-width: 420px;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: 20px 0;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: 500;
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #00ffff 0%, #8a2be2 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #000;
+      font-weight: 700;
+      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+    }
+
+    .start-btn, .next-btn, .retry-btn {
+      background: linear-gradient(135deg, #00ffff 0%, #8a2be2 100%);
+      color: #000;
+      border: none;
+      padding: 18px 56px;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.3s;
+      box-shadow: 
+        0 0 30px rgba(0, 255, 255, 0.4),
+        0 8px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .start-btn:hover, .next-btn:hover, .retry-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 
+        0 0 40px rgba(0, 255, 255, 0.6),
+        0 12px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .next-btn {
+      padding: 16px 36px;
+      font-size: 16px;
+      float: right;
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+    }
+
+    .progress-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+
+    .progress-segment {
+      flex: 1;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      transition: all 0.4s;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .progress-segment.active {
+      background: linear-gradient(135deg, #00ffff 0%, #8a2be2 100%);
+      box-shadow: 
+        0 0 12px rgba(0, 255, 255, 0.5),
+        inset 0 1px 2px rgba(255, 255, 255, 0.3);
+    }
+
+    .question-text {
+      font-size: 22px;
+      font-weight: 600;
+      color: #ffffff;
+      margin-bottom: 32px;
+      line-height: 1.5;
+    }
+
+    .answers-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .answer-btn {
+      width: 100%;
+      padding: 20px 24px;
+      border: 2px solid rgba(0, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 14px;
+      font-size: 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .answer-btn:hover:not(.disabled):not(.correct):not(.wrong) {
+      border-color: #00ffff;
+      background: rgba(0, 255, 255, 0.08);
+      transform: translateX(6px);
+      box-shadow: 
+        0 0 20px rgba(0, 255, 255, 0.3),
+        0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+
+    .answer-btn.correct {
+      background: rgba(0, 255, 255, 0.15);
+      border-color: #00ffff;
+      color: #00ffff;
+      box-shadow: 0 0 24px rgba(0, 255, 255, 0.4);
+    }
+
+    .answer-btn.wrong {
+      background: rgba(255, 0, 127, 0.15);
+      border-color: #ff007f;
+      color: #ff007f;
+      box-shadow: 0 0 24px rgba(255, 0, 127, 0.4);
+    }
+
+    .answer-btn.disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .results-content {
+      text-align: center;
+    }
+
+    .score-display {
+      margin: 40px 0;
+    }
+
+    .score-circle {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(0, 255, 255, 0.2) 0%, rgba(138, 43, 226, 0.2) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 32px;
+      box-shadow: 
+        0 0 60px rgba(0, 255, 255, 0.4),
+        0 0 100px rgba(138, 43, 226, 0.3),
+        inset 0 0 0 2px rgba(0, 255, 255, 0.3);
+      border: 2px solid rgba(0, 255, 255, 0.3);
+    }
+
+    .score-text {
+      font-size: 64px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #00ffff 0%, #8a2be2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .score-label {
+      font-size: 24px;
+      color: rgba(255, 255, 255, 0.9);
+      font-weight: 600;
+      margin-top: 24px;
+    }
+
+    .quiz-badge {
+      margin: 0 auto 20px;
+      background: linear-gradient(135deg, #00ffff 0%, #8a2be2 100%);
+      border-radius: 12px;
+      display: inline-block;
+      padding: 12px 28px;
+      box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+      font-size: 24px;
+      font-weight: 800;
+      color: #000;
+      letter-spacing: 1px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .card {
+        border-radius: 16px;
+      }
+
+      .card-header {
+        padding: 32px 24px;
+      }
+
+      .card-body {
+        padding: 28px 24px;
+      }
+
+      h1 {
+        font-size: 28px;
+      }
+
+      .question-text {
+        font-size: 19px;
+      }
+
+      .score-circle {
+        width: 160px;
+        height: 160px;
+      }
+
+      .score-text {
+        font-size: 52px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container" id="app"></div>
+
+  <script>
+    const questionBank = [
+      { q: "What type of network is Fluent?", a: ["Blended execution network", "Single VM network", "Storage network"] },
+      { q: "Which layer solution is Fluent built on?", a: ["Layer 2 on Ethereum", "Layer 1 blockchain", "Layer 3 network"] },
+      { q: "What does VM stand for in Fluent's context?", a: ["Virtual Machine", "Value Mechanism", "Validator Module"] },
+      { q: "Which virtual machines does Fluent support?", a: ["EVM, SVM, and Wasm", "Only EVM", "Only SVM"] },
+      { q: "What is rWasm in Fluent?", a: ["Reduced WebAssembly", "Rust WebAssembly", "Real-time Wasm"] },
+      { q: "What type of proofs does Fluent use?", a: ["Zero-knowledge proofs", "Proof of Work", "Proof of Stake"] },
+      { q: "Which programming languages can developers use on Fluent?", a: ["Solidity, Rust, and more", "Only Solidity", "Only JavaScript"] },
+      { q: "What is atomic composability?", a: ["Operations execute together or not at all", "Fast execution speed", "Multiple blockchains"] },
+      { q: "What framework is used to build on Fluent?", a: ["Fluentbase", "Hardhat", "Truffle"] },
+      { q: "What is Fluent's zkVM written in?", a: ["SP1", "Rust", "Solidity"] },
+      { q: "What does EVM stand for?", a: ["Ethereum Virtual Machine", "External Value Machine", "Execution Validation Module"] },
+      { q: "What does SVM stand for?", a: ["Solana Virtual Machine", "State Value Machine", "Smart Validator Module"] },
+      { q: "What is the main benefit of blended execution?", a: ["Cross-VM interoperability", "Faster transactions", "Lower fees only"] },
+      { q: "What does Fluent enable between smart contracts?", a: ["Real-time composability", "Delayed execution", "Manual bridging"] },
+      { q: "What type of rollup is Fluent?", a: ["zk-rollup", "Optimistic rollup", "Plasma rollup"] },
+      { q: "Can Solidity and Rust contracts interact on Fluent?", a: ["Yes, atomically", "No, never", "Only with bridges"] },
+      { q: "What is gblend?", a: ["Development tool for Fluent", "Token name", "Wallet app"] },
+      { q: "Does Fluent require bridging between VMs?", a: ["No, native interoperability", "Yes, always", "Sometimes"] },
+      { q: "What is the JZKT in Fluent?", a: ["Journaled ZK Trie", "JavaScript Zero Knowledge Tool", "Joint Zero Key Transfer"] },
+      { q: "What happens if one operation fails in a multi-VM transaction?", a: ["Entire transaction reverts", "Only failed part reverts", "Transaction continues"] },
+      { q: "What is Fluent's execution environment built on?", a: ["rWasm", "EVM only", "Native assembly"] },
+      { q: "Can developers add new VMs to Fluent?", a: ["Yes, design is extensible", "No, fixed VMs only", "Only by team"] },
+      { q: "What is a compatibility contract in Fluent?", a: ["System contract representing a VM", "User token contract", "Bridge contract"] },
+      { q: "What does Fluent optimize for in rWasm?", a: ["Zero-knowledge operations", "Storage only", "Mining"] },
+      { q: "What is the main innovation of Fluent?", a: ["Multi-VM unified execution", "Fastest blockchain", "Lowest fees"] },
+      { q: "Which DA layers can Fluentbase integrate with?", a: ["Celestia, Avail, etc.", "Only Ethereum", "No DA layers"] },
+      { q: "What are shared apps on Fluent?", a: ["Apps sharing state on Fluent", "Apps on separate chains", "Desktop applications"] },
+      { q: "What are dedicated apps on Fluent?", a: ["Independent state machines", "Only web apps", "Mobile only apps"] },
+      { q: "Can Fluent aggregate proofs?", a: ["Yes, for dedicated apps", "No proof system", "Only manual proofs"] },
+      { q: "Is Fluent EVM-compatible?", a: ["Yes, fully compatible", "No compatibility", "Partially compatible"] },
+      { q: "Is Fluent SVM-compatible?", a: ["Yes, fully compatible", "No compatibility", "Partially compatible"] },
+      { q: "What does STF stand for in Fluent?", a: ["State Transition Function", "Smart Token Format", "Secure Transfer Function"] },
+      { q: "What is the purpose of Fluent's zkVM?", a: ["Verifiable execution", "Mining blocks", "Staking tokens"] },
+      { q: "Does Fluent maintain ABI encodings?", a: ["Yes, for all contracts", "No ABI support", "Only for EVM"] },
+      { q: "What overhead does Fluent add for Solidity deployment?", a: ["No additional overhead", "50% overhead", "100% overhead"] },
+      { q: "What is the Fluent block explorer called?", a: ["Fluentscan", "Etherscan", "Solscan"] },
+      { q: "Does Fluent support Wasm contracts?", a: ["Yes, natively", "No support", "Only through conversion"] },
+      { q: "What makes transactions atomic on Fluent?", a: ["JZKT state management", "Manual confirmation", "Time locks"] },
+      { q: "What is blended execution?", a: ["Multi-VM execution in one environment", "Parallel chains", "Sequential processing"] },
+      { q: "How does Fluent handle contract calls between VMs?", a: ["Direct, atomic calls", "Through bridges", "Manual relaying"] },
+      { q: "What is Fluent's approach to developer experience?", a: ["No language barriers", "Single language only", "Complex setup required"] },
+      { q: "Can Fluent apps use multiple languages?", a: ["Yes, in same app", "No, one only", "Only in separate apps"] },
+      { q: "What is the purpose of compatibility contracts?", a: ["Mediate VM interactions", "Store tokens", "Mine blocks"] },
+      { q: "Does Fluent support modular blockchain design?", a: ["Yes, fully modular", "No modularity", "Partially modular"] },
+      { q: "What can developers customize in dedicated apps?", a: ["Runtimes and modular layers", "Only UI", "Nothing"] },
+      { q: "What is the goal of Fluent's architecture?", a: ["Unified blockchain ecosystem", "Replace Ethereum", "Fastest network"] },
+      { q: "Does Fluent support shared sequencers?", a: ["Yes, like Espresso", "No sequencers", "Only private"] },
+      { q: "What is the benefit of atomic composability?", a: ["Trustless interactions", "Faster speed only", "Lower costs only"] },
+      { q: "Can developers build L3s with Fluentbase?", a: ["Yes, blockchain networks", "No, only L2", "Only smart contracts"] },
+      { q: "What is Fluent's vision?", a: ["Interoperable blockchain ecosystem", "Single chain dominance", "Private blockchain"] },
+      { q: "Does Fluent require trust assumptions for VM interactions?", a: ["No, trustless", "Yes, trusted bridge", "Sometimes"] },
+      { q: "Can Fluent handle complex computations?", a: ["Yes, efficiently", "No, simple only", "Only basic"] },
+      { q: "What makes Fluent different from other L2s?", a: ["Multi-VM support", "Only speed", "Only fees"] },
+      { q: "Can Fluent apps use EigenLayer?", a: ["Yes, AVS integration", "No integration", "Only staking"] },
+      { q: "What is the key to Fluent's composability?", a: ["Shared state environment", "Separate states", "Manual syncing"] },
+      { q: "Does Fluent support off-chain compute?", a: ["Yes, arbitrary environments", "No, only on-chain", "Only storage"] },
+      { q: "What is Fluent's approach to VM simulation?", a: ["All VMs compile to rWasm", "Native execution only", "Emulation layer"] },
+      { q: "Can Fluent contracts call each other synchronously?", a: ["Yes, real-time", "No, async only", "With delays"] },
+      { q: "What is the main use case for Fluent?", a: ["Cross-ecosystem dApps", "Simple transfers", "Mining only"] },
+      { q: "Does Fluent maintain security across VMs?", a: ["Yes, unified security", "Separate security", "No guarantees"] },
+      { q: "What type of apps benefit most from Fluent?", a: ["Multi-language complex apps", "Simple single contracts", "Basic tokens"] },
+      { q: "Can Fluent integrate with Celestia?", a: ["Yes, DA layer", "No integration", "Only Ethereum"] },
+      { q: "What is Fluent's stance on blockchain fragmentation?", a: ["Solving it", "Ignoring it", "Increasing it"] },
+      { q: "Does Fluent support verifiable compute?", a: ["Yes, with zkVM", "No verification", "Manual only"] },
+      { q: "What is the relationship between Fluent and Ethereum?", a: ["Built as L2 on Ethereum", "Competitor", "No relation"] },
+      { q: "Can developers deploy existing Solidity contracts on Fluent?", a: ["Yes, without changes", "No, rewrite needed", "Only with modifications"] },
+      { q: "Can developers deploy existing Rust contracts on Fluent?", a: ["Yes, directly", "No, rewrite needed", "Only adapted"] },
+      { q: "Does Fluent support NFTs?", a: ["Yes, across VMs", "No support", "Only EVM"] },
+      { q: "What is Fluent's approach to scalability?", a: ["L2 with multi-VM efficiency", "Only sharding", "No scaling"] },
+      { q: "Can Fluent handle DeFi applications?", a: ["Yes, advanced DeFi", "No, only simple", "Only tokens"] },
+      { q: "Does Fluent support GameFi?", a: ["Yes, complex games", "No gaming", "Only simple"] },
+      { q: "What is Fluent's approach to interoperability?", a: ["Native cross-VM", "External bridges", "No interop"] },
+      { q: "Can Fluent apps use AI?", a: ["Yes, complex compute", "No AI support", "Only basic"] },
+      { q: "What makes Fluent's execution environment unique?", a: ["Multiple VMs unified", "Single VM focus", "Traditional approach"] },
+      { q: "Does Fluent support governance tokens?", a: ["Yes, developers can create", "No governance", "Only native"] },
+      { q: "What is the future vision for Fluent?", a: ["Unified blockchain ecosystem", "Replace all chains", "Niche solution"] },
+      { q: "Can Fluent integrate with more sequencers?", a: ["Yes, like Nodekit", "No, fixed", "Only one"] },
+      { q: "What is Fluent's approach to decentralization?", a: ["Decentralized L2", "Centralized", "Hybrid"] },
+      { q: "What is the main technical challenge Fluent solves?", a: ["VM fragmentation", "Only speed", "Only cost"] },
+      { q: "Can Fluent support social applications?", a: ["Yes, web3 social", "No social features", "Only basic"] },
+      { q: "What language is Fluent's codebase primarily in?", a: ["Rust", "JavaScript", "Python"] },
+      { q: "Does Fluent support custom stablecoins?", a: ["Yes, developers can create", "No, only native", "Only USDC"] },
+      { q: "Can Fluent apps interact with Ethereum mainnet?", a: ["Yes, as L2", "No connection", "Only testnet"] },
+      { q: "What is the main advantage for developers on Fluent?", a: ["Language flexibility", "Only cost", "Only speed"] },
+      { q: "Can MoveVM be integrated into Fluent?", a: ["Yes, in the future", "No, never", "Already integrated"] },
+      { q: "Can CairoVM be integrated into Fluent?", a: ["Yes, in the future", "No, never", "Already integrated"] },
+      { q: "What is Fluent's approach to gas fees?", a: ["Efficient multi-VM execution", "Highest fees", "No fees"] },
+      { q: "Does Fluent support prediction markets?", a: ["Yes, apps like Buzzing", "No support", "Only basic"] },
+      { q: "Is Fluent open source?", a: ["Yes, on GitHub", "No, closed", "Partially"] },
+      { q: "What community platform does Fluent use?", a: ["Discord", "Telegram only", "No community"] },
+      { q: "Where can developers find Fluent documentation?", a: ["docs.fluent.xyz", "fluent.com/docs", "github.com/docs"] },
+      { q: "What is the Fluent faucet for?", a: ["Getting testnet tokens", "Mining rewards", "Staking rewards"] },
+      { q: "Is Fluent testnet live?", a: ["Yes, operational", "No, not yet", "Only private"] },
+      { q: "What is the Fluent tech book for?", a: ["Deep technical details", "Marketing", "User guide only"] },
+      { q: "What is the purpose of the Fluent testnet?", a: ["Test and develop apps", "Mining only", "Staking only"] }
+    ];
+
+    let gameState = 'start';
+    let currentQuestions = [];
+    let currentQuestion = 0;
+    let selectedAnswer = null;
+    let score = 0;
+    let answered = false;
+    let usedQuestions = [];
+
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function startQuiz() {
+      const availableQuestions = questionBank.filter((q, index) => !usedQuestions.includes(index));
+      
+      if (availableQuestions.length < 10) {
+        usedQuestions = [];
+        const shuffled = shuffleArray(questionBank);
+        currentQuestions = shuffled.slice(0, 10).map((q) => {
+          const questionIndex = questionBank.findIndex(qq => qq.q === q.q);
+          return {
+            ...q,
+            shuffledAnswers: shuffleArray(q.a),
+            correctAnswer: q.a[0],
+            originalIndex: questionIndex
+          };
+        });
+        usedQuestions = currentQuestions.map(q => q.originalIndex);
+      } else {
+        const shuffled = shuffleArray(availableQuestions);
+        currentQuestions = shuffled.slice(0, 10).map((q) => {
+          const questionIndex = questionBank.findIndex(qq => qq.q === q.q);
+          return {
+            ...q,
+            shuffledAnswers: shuffleArray(q.a),
+            correctAnswer: q.a[0],
+            originalIndex: questionIndex
+          };
+        });
+        usedQuestions = [...usedQuestions, ...currentQuestions.map(q => q.originalIndex)];
+      }
+      
+      currentQuestion = 0;
+      score = 0;
+      selectedAnswer = null;
+      answered = false;
+      gameState = 'playing';
+      render();
+    }
+
+    function handleAnswerSelect(index) {
+      if (answered) return;
+      selectedAnswer = index;
+      answered = true;
+      const selected = currentQuestions[currentQuestion].shuffledAnswers[index];
+      const correct = currentQuestions[currentQuestion].correctAnswer;
+      if (selected === correct) {
+        score++;
+      }
+      render();
+    }
+
+    function nextQuestion() {
+      if (currentQuestion < 9) {
+        currentQuestion++;
+        selectedAnswer = null;
+        answered = false;
+        gameState = 'playing';
+      } else {
+        gameState = 'results';
+      }
+      render();
+    }
+
+    function getAnswerClass(index) {
+      if (!answered) return 'answer-btn';
+      const selected = currentQuestions[currentQuestion].shuffledAnswers[index];
+      const correct = currentQuestions[currentQuestion].correctAnswer;
+      
+      if (selected === correct) return 'answer-btn correct';
+      if (index === selectedAnswer) return 'answer-btn wrong';
+      return 'answer-btn disabled';
+    }
+
+    function render() {
+      const app = document.getElementById('app');
+      
+      if (gameState === 'start') {
+        app.innerHTML = `
+          <div class="card">
+            <div class="card-header">
+              <div class="fluent-logo">⚡</div>
+              <h1>Fluent Blockchain Quiz</h1>
+              <p class="subtitle">Test your knowledge about Fluent's blended execution network</p>
+            </div>
+            <div class="card-body start-content">
+              <div class="feature-list">
+                <div class="feature-item">
+                  <div class="feature-icon">10</div>
+                  <span>10 questions per session</span>
+                </div>
+                <div class="feature-item">
+                  <div class="feature-icon">🔗</div>
+                  <span>Multi-VM blockchain technology</span>
+                </div>
+                <div class="feature-item">
+                  <div class="feature-icon">∞</div>
+                  <span>Unlimited attempts to improve</span>
+                </div>
+              </div>
+              <button class="start-btn" onclick="startQuiz()">
+                Start Quiz →
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (gameState === 'playing') {
+        const progressBars = Array(10).fill(0).map((_, i) => 
+          `<div class="progress-segment ${i <= currentQuestion ? 'active' : ''}"></div>`
+        ).join('');
+
+        const answerButtons = currentQuestions[currentQuestion].shuffledAnswers.map((answer, index) =>
+          `<button class="${getAnswerClass(index)}" onclick="handleAnswerSelect(${index})" ${answered ? 'disabled' : ''}>
+            ${answer}
+          </button>`
+        ).join('');
+
+        app.innerHTML = `
+          <div class="card">
+            <div class="card-header">
+              <div class="quiz-badge">Fluent Quiz</div>
+              <h1>Question ${currentQuestion + 1} of 10</h1>
+              <p class="subtitle">Score: ${score}/10</p>
+            </div>
+            <div class="card-body">
+              <div class="progress-bar">
+                ${progressBars}
+              </div>
+              
+              <div class="question-text">
+                ${currentQuestions[currentQuestion].q}
+              </div>
+
+              <div class="answers-grid">
+                ${answerButtons}
+              </div>
+
+              ${answered ? `
+                <button class="next-btn" onclick="nextQuestion()">
+                  ${currentQuestion < 9 ? 'Next Question →' : 'See Results →'}
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      } else if (gameState === 'results') {
+        app.innerHTML = `
+          <div class="card">
+            <div class="card-header">
+              <div class="fluent-logo">🏆</div>
+              <h1>Quiz Complete!</h1>
+              <p class="subtitle">Your final score</p>
+            </div>
+            <div class="card-body results-content">
+              <div class="score-display">
+                <div class="score-circle">
+                  <div class="score-text">${score}/10</div>
+                </div>
+                <div class="score-label">You scored ${score} out of 10</div>
+              </div>
+              <button class="retry-btn" onclick="startQuiz()">
+                Play Again ↻
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
